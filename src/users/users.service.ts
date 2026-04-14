@@ -19,10 +19,60 @@
 //   }
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { Injectable } from '@nestjs/common';
-// TODO: import NotFoundException and your DTOs
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
+
+export type RoleUser = 'student' | 'teacher' | 'admin';
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  age: number;
+  role: RoleUser;
+}
 
 @Injectable()
 export class UsersService {
-  // TODO: implement the service
+  private users: User[] = [
+    {id: 1, name: 'Charlie Brown', email: 'charlesbr8@yahoo.com', age: 8, role: 'student' },
+    {id: 2, name: 'Lucy Van Pelt', email: 'l.vanpelt@yahoo.com', age: 8, role: 'student'}
+  ];
+  private nextId = 3
+
+  findAll(): User[] {
+    return this.users;
+  }
+
+  findOne(id: number): User {
+    const user = this.users.find((t) => t.id === id);
+    if (!user) throw new NotFoundException(`User #${id} not found`);
+    return user;
+  }
+
+  create(dto: CreateUserDto): User {
+    const user: User = {
+      id: this.nextId++,
+      name: dto.name,
+      email: dto.email,
+      age: dto.age,
+      role: dto.role ?? 'student',
+    };
+    this.users.push(user);
+    return user;
+  }
+
+  update(id: number, dto: UpdateUserDto): User {
+    const user = this.findOne(id);
+    Object.assign(user, dto);
+    return user;
+  }
+
+  remove(id: number): User {
+    const user = this.findOne(id);
+    this.users = this.users.filter((t) => t.id !== id);
+    return user;
+  }
 }
