@@ -9,6 +9,43 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
 let UsersService = class UsersService {
+    constructor() {
+        this.users = [
+            { id: 1, name: 'Charlie Brown', email: 'charlesbr8@yahoo.com', age: 8, role: 'student' },
+            { id: 2, name: 'Lucy Van Pelt', email: 'l.vanpelt@yahoo.com', age: 8, role: 'student' }
+        ];
+        this.nextId = 3;
+    }
+    findAll() {
+        return this.users;
+    }
+    findOne(id) {
+        const user = this.users.find((t) => t.id === id);
+        if (!user)
+            throw new common_1.NotFoundException(`User #${id} not found`);
+        return user;
+    }
+    create(dto) {
+        const user = {
+            id: this.nextId++,
+            name: dto.name,
+            email: dto.email,
+            age: dto.age,
+            role: dto.role ?? 'student',
+        };
+        this.users.push(user);
+        return user;
+    }
+    update(id, dto) {
+        const user = this.findOne(id);
+        Object.assign(user, dto);
+        return user;
+    }
+    remove(id) {
+        const user = this.findOne(id);
+        this.users = this.users.filter((t) => t.id !== id);
+        return user;
+    }
 };
 exports.UsersService = UsersService;
 exports.UsersService = UsersService = __decorate([
